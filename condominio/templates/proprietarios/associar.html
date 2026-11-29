@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Associar Proprietário a Unidade - Condomínio G3{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Associar Proprietário a Unidade</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('proprietarios.associar') }}">
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Unidade <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" name="unidade_id" required>
+                            <option value="">Selecione uma unidade</option>
+                            {% for u in unidades %}
+                            <option value="{{ u.id }}">
+                                Bloco {{ u.bloco_identificador }} - Unidade {{ u.numero }} ({{ u.status }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Proprietário <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" name="proprietario_id" required>
+                            <option value="">Selecione um proprietário</option>
+                            {% for p in proprietarios %}
+                            <option value="{{ p.id }}">{{ p.nome }} ({{ p.cpf_cnpj }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+                        Confirmar Associação
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Buscar Proprietário - Condomínio G3{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Consultar Unidades por Proprietário</h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('proprietarios.busca') }}" class="d-flex gap-2">
+            <input type="text" class="form-control" name="termo"
+                   value="{{ termo }}"
+                   placeholder="Buscar por nome ou CPF/CNPJ..." required>
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </form>
+    </div>
+</div>
+
+{% if nao_encontrado %}
+    <div class="alert alert-warning text-center">
+        Proprietário não encontrado.
+    </div>
+
+{% elif resultados %}
+    {% set prop = resultados[0] %}
+    <div class="card shadow-sm mb-3">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">{{ prop.nome }}</h5>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <strong>CPF/CNPJ:</strong><br>
+                    <code>{{ prop.cpf_cnpj }}</code>
+                </div>
+                <div class="col-md-4">
+                    <strong>Telefone:</strong><br>
+                    <span class="fs-5 text-success fw-bold">{{ prop.telefone }}</span>
+                </div>
+                <div class="col-md-4">
+                    <strong>E-mail:</strong><br>
+                    <span class="fs-5 text-success fw-bold">{{ prop.email }}</span>
+                </div>
+            </div>
+
+            <h6>Unidades associadas:</h6>
+            <table class="table table-bordered table-sm">
+                <thead>
+                    <tr><th>Bloco</th><th>Unidade</th></tr>
+                </thead>
+                <tbody>
+                    {% for r in resultados %}
+                        {% if r.unidade_numero %}
+                        <tr>
+                            <td>Bloco {{ r.bloco_identificador }}</td>
+                            <td>Unidade {{ r.unidade_numero }}</td>
+                        </tr>
+                        {% endif %}
+                    {% else %}
+                        <tr><td colspan="2" class="text-muted">Nenhuma unidade associada.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

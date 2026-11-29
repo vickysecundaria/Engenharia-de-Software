@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Unidades - Condomínio G3{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Cadastrar Unidade</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('unidades.index') }}">
+                    <div class="mb-3">
+                        <label for="numero" class="form-label">
+                            Número da Unidade <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="numero"
+                               name="numero" placeholder="Ex: 101, A01..." required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="bloco_id" class="form-label">
+                            Bloco <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="bloco_id" name="bloco_id" required>
+                            <option value="">Selecione um bloco</option>
+                            {% for bloco in blocos %}
+                                <option value="{{ bloco.id }}">Bloco {{ bloco.identificador }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">Salvar</button>
+                        <a href="{{ url_for('unidades.index') }}"
+                           class="btn btn-outline-secondary flex-grow-1">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Unidades Cadastradas</h5>
+            </div>
+            <div class="card-body">
+                {% if unidades %}
+                <table class="table table-hover table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Número</th>
+                            <th>Bloco</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in unidades %}
+                        <tr>
+                            <td>{{ u.id }}</td>
+                            <td>{{ u.numero }}</td>
+                            <td>Bloco {{ u.bloco_identificador }}</td>
+                            <td class="text-center">
+                                {% if u.status == 'ocupado' %}
+                                    <span class="badge bg-success">Ocupado</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Vago</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted text-center mt-3">Nenhuma unidade cadastrada.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

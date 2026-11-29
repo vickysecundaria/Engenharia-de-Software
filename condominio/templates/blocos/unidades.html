@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Unidades do Bloco {{ bloco.identificador }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Unidades - Bloco <strong>{{ bloco.identificador }}</strong></h4>
+    <a href="{{ url_for('blocos.index') }}" class="btn btn-outline-secondary">Voltar</a>
+</div>
+
+<div class="alert alert-info">
+    Total de unidades neste bloco: <strong>{{ unidades | length }}</strong>
+</div>
+
+{% if not unidades %}
+    <div class="alert alert-warning text-center">
+        Este bloco não possui nenhuma unidade cadastrada.
+    </div>
+{% else %}
+    <table class="table table-hover table-bordered">
+        <thead>
+            <tr>
+                <th>Número da Unidade</th>
+                <th class="text-center">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in unidades %}
+            <tr>
+                <td>Unidade {{ u.numero }}</td>
+                <td class="text-center">
+                    {% if u.status == 'ocupado' %}
+                        <span class="badge bg-success">Ocupado</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Vago</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

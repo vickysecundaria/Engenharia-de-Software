@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Proprietários - Condomínio G3{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Cadastrar Proprietário</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('proprietarios.index') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Nome completo <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="nome"
+                               placeholder="Nome do proprietário" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">CPF ou CNPJ <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="cpf_cnpj"
+                               placeholder="000.000.000-00 ou 00.000.000/0001-00" required>
+                        <div class="form-text">Digite CPF (11 dígitos) ou CNPJ (14 dígitos).</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">E-mail <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="email"
+                               placeholder="email@exemplo.com" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Telefone <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="telefone"
+                               placeholder="(00) 90000-0000" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Salvar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Proprietários Cadastrados</h5>
+            </div>
+            <div class="card-body">
+                {% if proprietarios %}
+                <table class="table table-hover table-bordered align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nome</th>
+                            <th>CPF/CNPJ</th>
+                            <th>E-mail</th>
+                            <th>Telefone</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in proprietarios %}
+                        <tr>
+                            <td>{{ p.id }}</td>
+                            <td>{{ p.nome }}</td>
+                            <td><code>{{ p.cpf_cnpj }}</code></td>
+                            <td>{{ p.email }}</td>
+                            <td>{{ p.telefone }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted text-center mt-3">Nenhum proprietário cadastrado.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
