@@ -66,9 +66,28 @@ def busca():
     nao_encontrado = False
 
     if termo:
-        resultados = Proprietario.buscar(termo)
-        if not resultados:
+        linhas = Proprietario.buscar(termo)
+        if not linhas:
             nao_encontrado = True
+        else:
+            agrupados = {}
+            for r in linhas:
+                pid = r['id']
+                if pid not in agrupados:
+                    agrupados[pid] = {
+                        'id': pid,
+                        'nome': r['nome'],
+                        'cpf_cnpj': r['cpf_cnpj'],
+                        'email': r['email'],
+                        'telefone': r['telefone'],
+                        'unidades': []
+                    }
+                if r['unidade_numero']:
+                    agrupados[pid]['unidades'].append({
+                        'bloco': r['bloco_identificador'],
+                        'numero': r['unidade_numero']
+                    })
+            resultados = list(agrupados.values())
 
     return render_template(
         'proprietarios/busca.html',

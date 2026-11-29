@@ -4,7 +4,18 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h4>Unidades - Bloco <strong>{{ bloco.identificador }}</strong></h4>
-    <a href="{{ url_for('blocos.index') }}" class="btn btn-outline-secondary">Voltar</a>
+    <div class="d-flex gap-2 align-items-center">
+        <select class="form-select form-select-sm" style="width: auto;"
+                onchange="if (this.value) window.location.href = this.value;">
+            {% for b in blocos %}
+                <option value="{{ url_for('blocos.ver_unidades', bloco_id=b.id) }}"
+                        {% if b.id == bloco.id %}selected{% endif %}>
+                    Bloco {{ b.identificador }}
+                </option>
+            {% endfor %}
+        </select>
+        <a href="{{ url_for('blocos.index') }}" class="btn btn-outline-secondary btn-sm">Voltar</a>
+    </div>
 </div>
 
 <div class="alert alert-info">

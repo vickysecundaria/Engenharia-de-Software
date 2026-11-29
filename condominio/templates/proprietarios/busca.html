@@ -22,7 +22,7 @@
     </div>
 
 {% elif resultados %}
-    {% set prop = resultados[0] %}
+    {% for prop in resultados %}
     <div class="card shadow-sm mb-3">
         <div class="card-header bg-success text-white">
             <h5 class="mb-0">{{ prop.nome }}</h5>
@@ -35,33 +35,38 @@
                 </div>
                 <div class="col-md-4">
                     <strong>Telefone:</strong><br>
-                    <span class="fs-5 text-success fw-bold">{{ prop.telefone }}</span>
+                    <a href="tel:{{ prop.telefone }}" class="fs-5 text-success fw-bold text-decoration-none">
+                        {{ prop.telefone }}
+                    </a>
                 </div>
                 <div class="col-md-4">
                     <strong>E-mail:</strong><br>
-                    <span class="fs-5 text-success fw-bold">{{ prop.email }}</span>
+                    <a href="mailto:{{ prop.email }}" class="fs-5 text-success fw-bold text-decoration-none">
+                        {{ prop.email }}
+                    </a>
                 </div>
             </div>
 
             <h6>Unidades associadas:</h6>
+            {% if prop.unidades %}
             <table class="table table-bordered table-sm">
                 <thead>
                     <tr><th>Bloco</th><th>Unidade</th></tr>
                 </thead>
                 <tbody>
-                    {% for r in resultados %}
-                        {% if r.unidade_numero %}
-                        <tr>
-                            <td>Bloco {{ r.bloco_identificador }}</td>
-                            <td>Unidade {{ r.unidade_numero }}</td>
-                        </tr>
-                        {% endif %}
-                    {% else %}
-                        <tr><td colspan="2" class="text-muted">Nenhuma unidade associada.</td></tr>
+                    {% for u in prop.unidades %}
+                    <tr>
+                        <td>Bloco {{ u.bloco }}</td>
+                        <td>Unidade {{ u.numero }}</td>
+                    </tr>
                     {% endfor %}
                 </tbody>
             </table>
+            {% else %}
+            <p class="text-muted mb-0">Nenhuma unidade associada.</p>
+            {% endif %}
         </div>
     </div>
+    {% endfor %}
 {% endif %}
 {% endblock %}

@@ -36,4 +36,5 @@ def ver_unidades(bloco_id):
         return redirect(url_for('blocos.index'))
 
     unidades = Bloco.listar_unidades(bloco_id)
-    return render_template('blocos/unidades.html', bloco=bloco, unidades=unidades)
+    blocos = Bloco.listar()
+    return render_template('blocos/unidades.html', bloco=bloco, unidades=unidades, blocos=blocos)

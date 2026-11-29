@@ -32,7 +32,8 @@
 
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary flex-grow-1">Salvar</button>
-                        <a href="{{ url_for('unidades.index') }}"
+                        <a href="{{ url_for('blocos.index') }}"
+                           onclick="if (window.history.length > 1) { window.history.back(); return false; }"
                            class="btn btn-outline-secondary flex-grow-1">Cancelar</a>
                     </div>
                 </form>
