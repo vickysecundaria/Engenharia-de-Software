@@ -1,6 +1,12 @@
 """
 Testes unitarios do projeto Condominio (Grupo 3)
-Dupla que especificou os testes: Lais Lavoura e Larissa Pereira
+Divisao por US (sem repetir a dupla que elaborou os ACs):
+- US4 (AC4.2, AC4.4): Carla Colletes e Lais Lavoura
+- US5 (AC5.2, AC5.5): Victoria Furlan e Larissa Pereira
+- US6 (AC6.2): Danielly Vieira e Larissa Pereira
+- US7 (AC7.2, AC7.5): Danielly Vieira e Lais Lavoura
+- US8 (AC8.2, AC8.3): Victoria Furlan e Larissa Pereira
+- US9 (AC9.5): Carla Colletes e Lais Lavoura
 """
 
 import sys
@@ -24,7 +30,7 @@ def _validar_email(email: str) -> bool:
     return '.' in partes[1] and len(partes[1]) > 2
 
 
-# Testes do AC8.2 - Validacao de CPF (Strategy)
+# US8 (AC8.2) - Validacao de CPF (Strategy) - Victoria Furlan e Larissa Pereira
 class TestCPFValidator(unittest.TestCase):
     def setUp(self):
         self.validator = CPFValidator()
@@ -54,7 +60,7 @@ class TestCPFValidator(unittest.TestCase):
         self.assertFalse(self.validator.validate("abcdefghijk"))
 
 
-# Testes do AC8.2 - Validacao de CNPJ (Strategy)
+# US8 (AC8.2) - Validacao de CNPJ (Strategy) - Victoria Furlan e Larissa Pereira
 class TestCNPJValidator(unittest.TestCase):
     def setUp(self):
         self.validator = CNPJValidator()
@@ -78,7 +84,7 @@ class TestCNPJValidator(unittest.TestCase):
         self.assertFalse(self.validator.validate(""))
 
 
-# Testes do contexto Strategy (troca de validador)
+# US8 (AC8.2) - Contexto Strategy - Victoria Furlan e Larissa Pereira
 class TestDocumentValidatorContext(unittest.TestCase):
     def test_contexto_com_cpf_valido(self):
         ctx = DocumentValidatorContext(CPFValidator())
@@ -96,7 +102,7 @@ class TestDocumentValidatorContext(unittest.TestCase):
         self.assertTrue(ctx.validate("11222333000181"))
 
 
-# Testes do AC8.3 - Validacao de e-mail
+# US8 (AC8.3) - Validacao de e-mail - Victoria Furlan e Larissa Pereira
 class TestValidacaoEmail(unittest.TestCase):
     def test_email_valido_simples(self):
         self.assertTrue(_validar_email("usuario@gmail.com"))
@@ -116,9 +122,12 @@ class TestValidacaoEmail(unittest.TestCase):
     def test_email_dois_arrobas(self):
         self.assertFalse(_validar_email("user@@gmail.com"))
 
+    def test_email_sem_usuario_antes_arroba(self):
+        self.assertFalse(_validar_email("@gmail.com"))
 
-# Testes do AC4.2 - Impedir cadastro de bloco duplicado (usando mock do banco)
-class TestBlocoDuplicata(unittest.TestCase):
+
+# US4 (AC4.2, AC4.4) - Blocos - Carla Colletes e Lais Lavoura
+class TestBloco(unittest.TestCase):
     @patch('models.bloco.get_connection')
     def test_criar_bloco_novo(self, mock_conn):
         from models.bloco import Bloco
@@ -144,19 +153,186 @@ class TestBlocoDuplicata(unittest.TestCase):
         self.assertIn("identificador", msg.lower())
 
     @patch('models.bloco.get_connection')
-    def test_criar_bloco_identificador_vazio(self, mock_conn):
+    def test_criar_bloco_apenas_espacos(self, mock_conn):
         from models.bloco import Bloco
 
         mock_cursor = MagicMock()
+        mock_cursor.execute.return_value = None
         mock_conn.return_value.cursor.return_value = mock_cursor
-        mock_cursor.execute.side_effect = Exception("campo nao pode ser vazio")
 
-        sucesso, msg = Bloco.criar("")
+        sucesso, _ = Bloco.criar("   ")
         self.assertFalse(sucesso)
 
+    @patch('models.bloco.get_connection')
+    def test_excluir_bloco_com_unidades(self, mock_conn):
+        from models.bloco import Bloco
 
-# Testes do AC9.5 - Associacao de proprietario a unidade
-class TestAssociacaoInvalida(unittest.TestCase):
+        mock_cursor = MagicMock()
+        mock_cursor.fetchone.return_value = (2,)
+        mock_conn.return_value.cursor.return_value = mock_cursor
+
+        sucesso, msg = Bloco.excluir(1)
+        self.assertFalse(sucesso)
+        self.assertIn("unidades", msg.lower())
+
+    @patch('models.bloco.get_connection')
+    def test_excluir_bloco_sem_unidades(self, mock_conn):
+        from models.bloco import Bloco
+
+        mock_cursor = MagicMock()
+        mock_cursor.fetchone.return_value = (0,)
+        mock_conn.return_value.cursor.return_value = mock_cursor
+
+        sucesso, msg = Bloco.excluir(1)
+        self.assertTrue(sucesso)
+        self.assertIn("sucesso", msg.lower())
+
+
+# US5 (AC5.2, AC5.5) - Visualizar Unidades por Bloco - Victoria Furlan e Larissa Pereira
+class TestVisualizarUnidadesBloco(unittest.TestCase):
+    @patch('models.bloco.get_connection')
+    def test_listar_unidades_bloco_com_dados(self, mock_conn):
+        from models.bloco import Bloco
+
+        mock_cursor = MagicMock()
+        mock_cursor.fetchall.return_value = [
+            {'id': 1, 'numero': '101', 'status': 'ocupado'},
+            {'id': 2, 'numero': '102', 'status': 'vago'},
+        ]
+        mock_conn.return_value.cursor.return_value = mock_cursor
+
+        unidades = Bloco.listar_unidades(1)
+        self.assertEqual(len(unidades), 2)
+        self.assertEqual(unidades[0]['status'], 'ocupado')
+
+    @patch('models.bloco.get_connection')
+    def test_listar_unidades_bloco_vazio(self, mock_conn):
+        from models.bloco import Bloco
+
+        mock_cursor = MagicMock()
+        mock_cursor.fetchall.return_value = []
+        mock_conn.return_value.cursor.return_value = mock_cursor
+
+        unidades = Bloco.listar_unidades(1)
+        self.assertEqual(unidades, [])
+
+    @patch('routes.blocos.Bloco.buscar_por_id', return_value={'id': 1, 'identificador': 'A'})
+    @patch('routes.blocos.Bloco.listar_unidades', return_value=[])
+    @patch('routes.blocos.Bloco.listar', return_value=[{'id': 1, 'identificador': 'A'}])
+    def test_rota_ver_unidades_bloco_vazio(self, mock_listar, mock_unid, mock_buscar):
+        from app import app
+        client = app.test_client()
+        resp = client.get('/blocos/1/unidades')
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('nenhuma unidade cadastrada', resp.get_data(as_text=True))
+
+    @patch('routes.blocos.Bloco.buscar_por_id', return_value=None)
+    def test_rota_ver_unidades_bloco_inexistente(self, mock_buscar):
+        from app import app
+        client = app.test_client()
+        resp = client.get('/blocos/999/unidades')
+        self.assertEqual(resp.status_code, 302)
+
+
+# US6 (AC6.2) - Cadastro de Unidades - Danielly Vieira e Larissa Pereira
+class TestCadastroUnidade(unittest.TestCase):
+    @patch('models.unidade.get_connection')
+    def test_criar_unidade_valida(self, mock_conn):
+        from models.unidade import Unidade
+
+        mock_cursor = MagicMock()
+        mock_conn.return_value.cursor.return_value = mock_cursor
+
+        sucesso, msg = Unidade.criar("101", 1)
+        self.assertTrue(sucesso)
+        self.assertIn("sucesso", msg.lower())
+
+    @patch('models.unidade.get_connection')
+    def test_criar_unidade_duplicada_no_bloco(self, mock_conn):
+        from models.unidade import Unidade
+
+        mock_cursor = MagicMock()
+        mock_cursor.execute.side_effect = Exception("1062 Duplicate entry '101-1'")
+        mock_conn.return_value.cursor.return_value = mock_cursor
+
+        sucesso, msg = Unidade.criar("101", 1)
+        self.assertFalse(sucesso)
+        self.assertIn("bloco", msg.lower())
+
+    def test_rota_cadastrar_unidade_sem_bloco(self):
+        from app import app
+        client = app.test_client()
+        resp = client.post('/unidades/', data={'numero': '101', 'bloco_id': ''})
+        self.assertEqual(resp.status_code, 302)
+
+    def test_rota_cadastrar_unidade_sem_numero(self):
+        from app import app
+        client = app.test_client()
+        resp = client.post('/unidades/', data={'numero': '', 'bloco_id': '1'})
+        self.assertEqual(resp.status_code, 302)
+
+
+# US7 (AC7.2, AC7.5) - Consultar unidade por proprietario - Danielly Vieira e Lais Lavoura
+class TestConsultaProprietario(unittest.TestCase):
+    @patch('models.proprietario.get_connection')
+    def test_buscar_proprietario_por_nome(self, mock_conn):
+        from models.proprietario import Proprietario
+
+        mock_cursor = MagicMock()
+        mock_cursor.fetchall.return_value = [{
+            'id': 1, 'nome': 'Maria Silva', 'cpf_cnpj': '52998224725',
+            'email': 'maria@gmail.com', 'telefone': '15999990000',
+            'unidade_numero': '101', 'bloco_identificador': 'A'
+        }]
+        mock_conn.return_value.cursor.return_value = mock_cursor
+
+        res = Proprietario.buscar("Maria")
+        self.assertEqual(len(res), 1)
+        self.assertEqual(res[0]['unidade_numero'], '101')
+
+    @patch('models.proprietario.get_connection')
+    def test_buscar_proprietario_inexistente(self, mock_conn):
+        from models.proprietario import Proprietario
+
+        mock_cursor = MagicMock()
+        mock_cursor.fetchall.return_value = []
+        mock_conn.return_value.cursor.return_value = mock_cursor
+
+        res = Proprietario.buscar("NaoExiste")
+        self.assertEqual(res, [])
+
+    @patch('routes.proprietarios.Proprietario.buscar', return_value=[])
+    def test_rota_busca_proprietario_nao_encontrado(self, mock_buscar):
+        from app import app
+        client = app.test_client()
+        resp = client.get('/proprietarios/busca?termo=Fulano')
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('Proprietário não encontrado', resp.get_data(as_text=True))
+
+    @patch('routes.proprietarios.Proprietario.buscar', return_value=[
+        {
+            'id': 1, 'nome': 'Maria Silva', 'cpf_cnpj': '52998224725',
+            'email': 'maria@gmail.com', 'telefone': '15999990000',
+            'unidade_numero': '101', 'bloco_identificador': 'A'
+        },
+        {
+            'id': 1, 'nome': 'Maria Silva', 'cpf_cnpj': '52998224725',
+            'email': 'maria@gmail.com', 'telefone': '15999990000',
+            'unidade_numero': '202', 'bloco_identificador': 'B'
+        }
+    ])
+    def test_rota_busca_agrupa_varias_unidades(self, mock_buscar):
+        from app import app
+        client = app.test_client()
+        resp = client.get('/proprietarios/busca?termo=Maria')
+        html = resp.get_data(as_text=True)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('Unidade 101', html)
+        self.assertIn('Unidade 202', html)
+
+
+# US9 (AC9.5) - Associacao de proprietario a unidade - Carla Colletes e Lais Lavoura
+class TestAssociacao(unittest.TestCase):
     @patch('models.proprietario.get_connection')
     def test_associacao_falha_por_erro_no_banco(self, mock_conn):
         from models.proprietario import Proprietario
@@ -180,6 +356,24 @@ class TestAssociacaoInvalida(unittest.TestCase):
         sucesso, msg = Proprietario.associar_unidade(1, 1)
         self.assertTrue(sucesso)
         self.assertIn("sucesso", msg.lower())
+
+    def test_rota_associar_sem_proprietario(self):
+        from app import app
+        client = app.test_client()
+        resp = client.post('/proprietarios/associar', data={'proprietario_id': '', 'unidade_id': '1'})
+        self.assertEqual(resp.status_code, 302)
+
+    @patch('routes.proprietarios.Proprietario.buscar_por_id', return_value=None)
+    @patch('routes.proprietarios.Unidade.buscar_por_id', return_value={'id': 1, 'numero': '101'})
+    def test_rota_associar_proprietario_inexistente(self, mock_unid, mock_prop):
+        from app import app
+        client = app.test_client()
+        resp = client.post(
+            '/proprietarios/associar',
+            data={'proprietario_id': '999', 'unidade_id': '1'},
+            follow_redirects=False
+        )
+        self.assertEqual(resp.status_code, 302)
 
 
 if __name__ == '__main__':
