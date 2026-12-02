@@ -55,6 +55,7 @@
                             <th>Número</th>
                             <th>Bloco</th>
                             <th class="text-center">Status</th>
+                            <th class="text-center">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -69,6 +70,13 @@
                                 {% else %}
                                     <span class="badge bg-secondary">Vago</span>
                                 {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <form method="POST" action="{{ url_for('unidades.excluir', unidade_id=u.id) }}"
+                                    style="display:inline"
+                                    onsubmit="return confirm('Deseja excluir esta unidade?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                                </form>
                             </td>
                         </tr>
                         {% endfor %}

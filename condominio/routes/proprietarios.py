@@ -59,6 +59,13 @@ def index():
     return render_template('proprietarios/index.html', proprietarios=proprietarios)
 
 
+@proprietarios_bp.route('/excluir/<int:proprietario_id>', methods=['POST'])
+def excluir(proprietario_id):
+    sucesso, mensagem = Proprietario.excluir(proprietario_id)
+    flash(mensagem, 'success' if sucesso else 'danger')
+    return redirect(url_for('proprietarios.index'))
+
+
 @proprietarios_bp.route('/busca')
 def busca():
     termo = request.args.get('termo', '').strip()

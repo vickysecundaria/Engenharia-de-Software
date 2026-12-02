@@ -60,6 +60,28 @@ class Unidade:
         return result
 
     @staticmethod
+    def excluir(unidade_id: int):
+        conn = get_connection()
+        cursor = conn.cursor()
+        try:
+            cursor.execute(
+                "SELECT COUNT(*) FROM proprietario_unidade WHERE unidade_id = %s",
+                (unidade_id,)
+            )
+            qtd = cursor.fetchone()[0]
+            if qtd > 0:
+                return False, "Não é possível excluir a unidade pois ela possui proprietário associado."
+
+            cursor.execute("DELETE FROM unidades WHERE id = %s", (unidade_id,))
+            conn.commit()
+            return True, "Unidade excluída com sucesso!"
+        except Exception as e:
+            return False, f"Erro ao excluir unidade: {e}"
+        finally:
+            cursor.close()
+            conn.close()
+
+    @staticmethod
     def atualizar_status(unidade_id: int, status: str):
         conn = get_connection()
         cursor = conn.cursor()
