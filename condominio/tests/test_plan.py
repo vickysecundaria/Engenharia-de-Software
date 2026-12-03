@@ -21,13 +21,7 @@ from validators.document_validator import (
     CNPJValidator,
     DocumentValidatorContext,
 )
-
-
-def _validar_email(email: str) -> bool:
-    partes = email.split('@')
-    if len(partes) != 2:
-        return False
-    return '.' in partes[1] and len(partes[1]) > 2
+from routes.proprietarios import _validar_email
 
 
 # US8 (AC8.2) - Validacao de CPF (Strategy) - Victoria Furlan e Larissa Pereira

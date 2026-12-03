@@ -47,19 +47,6 @@ class Unidade:
         return result
 
     @staticmethod
-    def listar_por_bloco(bloco_id: int):
-        conn = get_connection()
-        cursor = conn.cursor(dictionary=True)
-        cursor.execute(
-            "SELECT id, numero, status FROM unidades WHERE bloco_id = %s ORDER BY numero",
-            (bloco_id,)
-        )
-        result = cursor.fetchall()
-        cursor.close()
-        conn.close()
-        return result
-
-    @staticmethod
     def excluir(unidade_id: int):
         conn = get_connection()
         cursor = conn.cursor()
@@ -80,15 +67,3 @@ class Unidade:
         finally:
             cursor.close()
             conn.close()
-
-    @staticmethod
-    def atualizar_status(unidade_id: int, status: str):
-        conn = get_connection()
-        cursor = conn.cursor()
-        cursor.execute(
-            "UPDATE unidades SET status = %s WHERE id = %s",
-            (status, unidade_id)
-        )
-        conn.commit()
-        cursor.close()
-        conn.close()
