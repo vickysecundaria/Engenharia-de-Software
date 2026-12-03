@@ -25,7 +25,7 @@ from routes.proprietarios import _validar_email
 
 
 def _preparar_cursor(mock_conn):
-    # Conecta um cursor falso a conexao simulada e devolve esse cursor
+    # monta um banco de dados falso para testes, com cursor e commit
     mock_cursor = MagicMock()
     mock_conn.return_value.cursor.return_value = mock_cursor
     return mock_cursor
