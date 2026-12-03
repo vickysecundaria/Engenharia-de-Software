@@ -376,5 +376,74 @@ class TestAssociacao(unittest.TestCase):
         self.assertEqual(resp.status_code, 302)
 
 
+# Exclusao de unidade e proprietario
+class TestExclusao(unittest.TestCase):
+    @patch('models.unidade.get_connection')
+    def test_excluir_unidade_sem_proprietario(self, mock_conn):
+        from models.unidade import Unidade
+
+        mock_cursor = MagicMock()
+        mock_cursor.fetchone.return_value = (0,)
+        mock_conn.return_value.cursor.return_value = mock_cursor
+
+        sucesso, msg = Unidade.excluir(1)
+        self.assertTrue(sucesso)
+        self.assertIn("sucesso", msg.lower())
+
+    @patch('models.unidade.get_connection')
+    def test_excluir_unidade_com_proprietario(self, mock_conn):
+        from models.unidade import Unidade
+
+        mock_cursor = MagicMock()
+        mock_cursor.fetchone.return_value = (1,)
+        mock_conn.return_value.cursor.return_value = mock_cursor
+
+        sucesso, msg = Unidade.excluir(1)
+        self.assertFalse(sucesso)
+        self.assertIn("proprietário", msg.lower())
+        mock_conn.return_value.commit.assert_not_called()
+
+    @patch('models.proprietario.get_connection')
+    def test_excluir_proprietario_sem_unidades(self, mock_conn):
+        from models.proprietario import Proprietario
+
+        mock_cursor = MagicMock()
+        mock_cursor.fetchone.return_value = (0,)
+        mock_conn.return_value.cursor.return_value = mock_cursor
+
+        sucesso, msg = Proprietario.excluir(1)
+        self.assertTrue(sucesso)
+        self.assertIn("sucesso", msg.lower())
+
+    @patch('models.proprietario.get_connection')
+    def test_excluir_proprietario_com_unidades(self, mock_conn):
+        from models.proprietario import Proprietario
+
+        mock_cursor = MagicMock()
+        mock_cursor.fetchone.return_value = (2,)
+        mock_conn.return_value.cursor.return_value = mock_cursor
+
+        sucesso, msg = Proprietario.excluir(1)
+        self.assertFalse(sucesso)
+        self.assertIn("unidades", msg.lower())
+        mock_conn.return_value.commit.assert_not_called()
+
+    @patch('routes.unidades.Unidade.excluir', return_value=(True, "Unidade excluída com sucesso!"))
+    def test_rota_excluir_unidade(self, mock_excluir):
+        from app import app
+        client = app.test_client()
+        resp = client.post('/unidades/excluir/1')
+        self.assertEqual(resp.status_code, 302)
+        mock_excluir.assert_called_once_with(1)
+
+    @patch('routes.proprietarios.Proprietario.excluir', return_value=(True, "Proprietário excluído com sucesso!"))
+    def test_rota_excluir_proprietario(self, mock_excluir):
+        from app import app
+        client = app.test_client()
+        resp = client.post('/proprietarios/excluir/1')
+        self.assertEqual(resp.status_code, 302)
+        mock_excluir.assert_called_once_with(1)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

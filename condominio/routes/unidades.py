@@ -26,3 +26,11 @@ def index():
     unidades = Unidade.listar()
     blocos = Bloco.listar()
     return render_template('unidades/index.html', unidades=unidades, blocos=blocos)
+
+
+
+@unidades_bp.route('/excluir/<int:unidade_id>', methods=['POST'])
+def excluir(unidade_id):
+    sucesso, mensagem = Unidade.excluir(unidade_id)
+    flash(mensagem, 'success' if sucesso else 'danger')
+    return redirect(url_for('unidades.index'))
